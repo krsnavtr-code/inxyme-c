@@ -6,6 +6,7 @@ import Link from "next/link";
 import { toast } from "react-hot-toast";
 import { useAuth } from "../context/AuthContext";
 import SEO from "../components/SEO";
+import api from "../utils/api";
 import { forgotPassword, verifyAdminOTP } from "../api/userApi";
 
 function LoginContent() {
@@ -13,8 +14,14 @@ function LoginContent() {
   const searchParams = useSearchParams();
   const { login, setUserFromTokens, isAuthenticated } = useAuth();
 
+  const [step, setStep] = useState<"email" | "password" | "signup" | "verify-otp">("email");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [fullname, setFullname] = useState("");
+  const [phone, setPhone] = useState("");
+  const [userRole, setUserRole] = useState<"student" | "teacher">("student");
+  const [signupOtp, setSignupOtp] = useState("");
+  const [isResendingOtp, setIsResendingOtp] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -68,6 +75,115 @@ function LoginContent() {
       router.replace(dest);
     }
   }, [isAuthenticated, targetRedirect, queryRedirect, router]);
+
+  const handleCheckEmail = async (e: FormEvent) => {
+    e.preventDefault();
+    const newErrors: Record<string, string> = {};
+    const trimmedEmail = email.trim().toLowerCase();
+    if (!trimmedEmail) {
+      newErrors.email = "Email is required";
+    } else if (!/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(trimmedEmail)) {
+      newErrors.email = "Invalid email address";
+    }
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length > 0) return;
+
+    setIsLoading(true);
+    setMessage("");
+    try {
+      const res = await api.post("/auth/check-email", { email: trimmedEmail });
+      if (res.data?.exists) {
+        if (res.data?.isActive === false) {
+          setMessage("Your account has been deactivated. Please contact support.");
+          return;
+        }
+        setStep("password");
+      } else {
+        setStep("signup");
+      }
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || "Failed to verify email");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSignupSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    const newErrors: Record<string, string> = {};
+    if (!fullname.trim()) newErrors.fullname = "Full name is required";
+    if (!phone.trim() || phone.replace(/\D/g, "").length < 10) {
+      newErrors.phone = "Valid phone number is required";
+    }
+    if (!password || password.length < 6) {
+      newErrors.password = "Password must be at least 6 characters";
+    }
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length > 0) return;
+
+    setIsLoading(true);
+    try {
+      await api.post("/auth/register", {
+        fullname: fullname.trim(),
+        email: email.trim().toLowerCase(),
+        phone: phone.trim(),
+        role: userRole,
+        password,
+        department: "General",
+      });
+      toast.success("OTP sent to your email. Please verify to continue.");
+      setStep("verify-otp");
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || "Failed to create account");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleVerifySignupOTP = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!signupOtp.trim()) {
+      setErrors({ signupOtp: "OTP is required" });
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const res = await api.post("/auth/verify-otp", {
+        email: email.trim().toLowerCase(),
+        otp: signupOtp.trim(),
+      });
+      if (res.data?.success && res.data?.token && res.data?.user) {
+        setUserFromTokens(res.data.token, res.data.refreshToken, res.data.user);
+        toast.success("Account verified & logged in!");
+        const dest =
+          targetRedirect && targetRedirect !== "/"
+            ? targetRedirect
+            : queryRedirect || "/";
+        if (typeof window !== "undefined") {
+          sessionStorage.removeItem("payment_redirect");
+        }
+        router.replace(dest);
+      } else {
+        toast.error(res.data?.message || "OTP verification failed");
+      }
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || "Invalid or expired OTP");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleResendSignupOTP = async () => {
+    setIsResendingOtp(true);
+    try {
+      await api.post("/auth/resend-otp", { email: email.trim().toLowerCase() });
+      toast.success("OTP resent to your email");
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || "Failed to resend OTP");
+    } finally {
+      setIsResendingOtp(false);
+    }
+  };
 
   const validate = () => {
     const newErrors: Record<string, string> = {};
@@ -202,77 +318,263 @@ function LoginContent() {
               </div>
             )}
             <h2 className="text-center text-xl font-semibold text-gray-800 mb-6">
-              Login to your account
+              {step === "email"
+                ? "Login or Sign Up"
+                : step === "password"
+                  ? "Enter your Password"
+                  : step === "signup"
+                    ? "Create your account"
+                    : "Verify your Email"}
             </h2>
-            <form onSubmit={handleSubmit} className="space-y-1">
-              <label
-                htmlFor="email"
-                className="block text-sm font-medium text-black"
-              >
-                Email address
-              </label>
-              <input
-                id="email"
-                type="email"
-                placeholder="Email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400"
-              />
-              {errors.email && (
-                <p className="text-red-500 text-xs">{errors.email}</p>
-              )}
-              <label
-                htmlFor="password"
-                className="block text-sm font-medium text-black"
-              >
-                Password
-              </label>
-              <input
-                id="password"
-                type="password"
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400"
-              />
-              {errors.password && (
-                <p className="text-red-500 text-xs">{errors.password}</p>
-              )}
-              <div className="flex items-center justify-between text-sm">
+
+            {step === "email" && (
+              <form onSubmit={handleCheckEmail} className="space-y-3">
+                <div>
+                  <label
+                    htmlFor="email"
+                    className="block text-sm font-medium text-black mb-1"
+                  >
+                    Email address
+                  </label>
+                  <input
+                    id="email"
+                    type="email"
+                    placeholder="Enter your email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    autoFocus
+                  />
+                  {errors.email && (
+                    <p className="text-red-500 text-xs mt-1">{errors.email}</p>
+                  )}
+                </div>
                 <button
-                  type="button"
-                  onClick={() => setShowForgotPassword(true)}
-                  className="text-blue-500 hover:underline"
+                  type="submit"
+                  disabled={isLoading}
+                  className="w-full bg-blue-500 text-white py-2 rounded-md hover:bg-blue-600 transition"
                 >
-                  Forgot Password?
+                  {isLoading ? "Checking..." : "Continue"}
                 </button>
-              </div>
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full bg-blue-500 text-white py-2 rounded-md hover:bg-blue-600 transition"
-              >
-                {isLoading ? "Signing in..." : "Login"}
-              </button>
-            </form>
-            <p className="mt-4 text-center text-sm text-gray-600">
-              Don&apos;t have an account?{" "}
-              <Link
-                href={
-                  (targetRedirect && targetRedirect !== "/") || queryRedirect
-                    ? `/register?redirect=${encodeURIComponent(
-                        (targetRedirect && targetRedirect !== "/"
-                          ? targetRedirect
-                          : queryRedirect) || "",
-                      )}`
-                    : "/register"
-                }
-                className="text-blue-500 hover:underline"
-              >
-                Sign up
-              </Link>
-            </p>
+              </form>
+            )}
+
+            {step === "password" && (
+              <form onSubmit={handleSubmit} className="space-y-3">
+                <div className="flex items-center justify-between text-xs bg-gray-50 px-3 py-2 rounded border">
+                  <span className="text-gray-700 truncate">{email}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStep("email");
+                      setPassword("");
+                      setErrors({});
+                    }}
+                    className="text-blue-600 hover:underline ml-2 shrink-0"
+                  >
+                    Change
+                  </button>
+                </div>
+                <div>
+                  <label
+                    htmlFor="password"
+                    className="block text-sm font-medium text-black mb-1"
+                  >
+                    Enter your Password
+                  </label>
+                  <input
+                    id="password"
+                    type="password"
+                    placeholder="Password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    autoFocus
+                  />
+                  {errors.password && (
+                    <p className="text-red-500 text-xs mt-1">{errors.password}</p>
+                  )}
+                </div>
+                <div className="flex items-center justify-between text-sm">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setForgotEmail(email);
+                      setShowForgotPassword(true);
+                    }}
+                    className="text-blue-500 hover:underline"
+                  >
+                    Forgot Password?
+                  </button>
+                </div>
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="w-full bg-blue-500 text-white py-2 rounded-md hover:bg-blue-600 transition"
+                >
+                  {isLoading ? "Signing in..." : "Login"}
+                </button>
+              </form>
+            )}
+
+            {step === "signup" && (
+              <form onSubmit={handleSignupSubmit} className="space-y-3">
+                <div className="flex items-center justify-between text-xs bg-gray-50 px-3 py-2 rounded border">
+                  <span className="text-gray-700 truncate">{email}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStep("email");
+                      setErrors({});
+                    }}
+                    className="text-blue-600 hover:underline ml-2 shrink-0"
+                  >
+                    Change
+                  </button>
+                </div>
+                <div>
+                  <label
+                    htmlFor="fullname"
+                    className="block text-sm font-medium text-black mb-1"
+                  >
+                    Full Name
+                  </label>
+                  <input
+                    id="fullname"
+                    type="text"
+                    placeholder="Enter your full name"
+                    value={fullname}
+                    onChange={(e) => setFullname(e.target.value)}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    autoFocus
+                  />
+                  {errors.fullname && (
+                    <p className="text-red-500 text-xs mt-1">{errors.fullname}</p>
+                  )}
+                </div>
+                <div>
+                  <label
+                    htmlFor="phone"
+                    className="block text-sm font-medium text-black mb-1"
+                  >
+                    Phone Number
+                  </label>
+                  <input
+                    id="phone"
+                    type="tel"
+                    placeholder="Enter your phone number"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400"
+                  />
+                  {errors.phone && (
+                    <p className="text-red-500 text-xs mt-1">{errors.phone}</p>
+                  )}
+                </div>
+                <div>
+                  <span className="block text-sm font-medium text-black mb-1">
+                    I am a
+                  </span>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setUserRole("student")}
+                      className={`py-2 px-3 rounded-md border text-sm font-medium transition ${
+                        userRole === "student"
+                          ? "bg-blue-500 text-white border-blue-500"
+                          : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+                      }`}
+                    >
+                      Student
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setUserRole("teacher")}
+                      className={`py-2 px-3 rounded-md border text-sm font-medium transition ${
+                        userRole === "teacher"
+                          ? "bg-blue-500 text-white border-blue-500"
+                          : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+                      }`}
+                    >
+                      Teacher
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <label
+                    htmlFor="signup-password"
+                    className="block text-sm font-medium text-black mb-1"
+                  >
+                    Create Password
+                  </label>
+                  <input
+                    id="signup-password"
+                    type="password"
+                    placeholder="Create password (min 6 chars)"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400"
+                  />
+                  {errors.password && (
+                    <p className="text-red-500 text-xs mt-1">{errors.password}</p>
+                  )}
+                </div>
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="w-full bg-blue-500 text-white py-2 rounded-md hover:bg-blue-600 transition"
+                >
+                  {isLoading ? "Sending OTP..." : "Continue & Send OTP"}
+                </button>
+              </form>
+            )}
+
+            {step === "verify-otp" && (
+              <form onSubmit={handleVerifySignupOTP} className="space-y-3">
+                <p className="text-xs text-gray-600">
+                  We have sent a verification OTP to{" "}
+                  <span className="font-medium text-gray-800">{email}</span>.
+                </p>
+                <div>
+                  <label
+                    htmlFor="signup-otp"
+                    className="block text-sm font-medium text-black mb-1"
+                  >
+                    Enter OTP
+                  </label>
+                  <input
+                    id="signup-otp"
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="Enter 6-digit OTP"
+                    value={signupOtp}
+                    onChange={(e) => setSignupOtp(e.target.value)}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    autoFocus
+                  />
+                  {errors.signupOtp && (
+                    <p className="text-red-500 text-xs mt-1">{errors.signupOtp}</p>
+                  )}
+                </div>
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="w-full bg-blue-500 text-white py-2 rounded-md hover:bg-blue-600 transition"
+                >
+                  {isLoading ? "Verifying..." : "Verify & Login"}
+                </button>
+                <div className="text-center">
+                  <button
+                    type="button"
+                    onClick={handleResendSignupOTP}
+                    disabled={isResendingOtp}
+                    className="text-sm text-blue-500 hover:underline"
+                  >
+                    {isResendingOtp ? "Resending..." : "Resend OTP"}
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       </div>
