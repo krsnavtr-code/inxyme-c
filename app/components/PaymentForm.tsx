@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { toast } from "react-hot-toast";
 import Link from "next/link";
-import { FaSearch, FaChevronDown, FaTimes } from "react-icons/fa";
+import { FaSearch, FaChevronDown, FaTimes, FaEye, FaEyeSlash } from "react-icons/fa";
 import api from "../utils/api";
 import { loadRazorpay, initRazorpayPayment } from "../utils/razorpay";
 import { useAuth } from "../context/AuthContext";
@@ -50,7 +50,7 @@ export default function PaymentForm({
   price,
 }: PaymentFormProps) {
   const router = useRouter();
-  const { currentUser, updateUser } = useAuth();
+  const { currentUser, updateUser, login, setUserFromTokens } = useAuth();
 
   const isCompanyRegistration = initialData?.isCompanyRegistration ?? false;
   const companyAmount = initialData?.amount ?? 0;
@@ -61,6 +61,12 @@ export default function PaymentForm({
   const [discountApplied, setDiscountApplied] = useState(false);
   const [isRazorpayLoaded, setIsRazorpayLoaded] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [authStep, setAuthStep] = useState<"none" | "login" | "signup" | "otp">("none");
+  const [authPassword, setAuthPassword] = useState("");
+  const [showAuthPassword, setShowAuthPassword] = useState(false);
+  const [authRole, setAuthRole] = useState<"student" | "teacher">("student");
+  const [authOtp, setAuthOtp] = useState("");
+  const [isAuthLoading, setIsAuthLoading] = useState(false);
 
   // Courses state for searchable dropdown
   const [coursesList, setCoursesList] = useState<any[]>([]);
@@ -521,39 +527,8 @@ export default function PaymentForm({
     paymentObject.open();
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    const requiredFields = isCompanyRegistration
-      ? ["name", "email", "countryCode", "phone", "terms"]
-      : [
-          "name",
-          "email",
-          "countryCode",
-          "phone",
-          "course",
-          "paymentAmount",
-          "terms",
-        ];
-
-    for (const field of requiredFields) {
-      if (!(formData as any)[field]) {
-        toast.error("Please fill in all required fields");
-        return;
-      }
-    }
-
-    if (
-      !isCompanyRegistration &&
-      (isNaN(Number(formData.paymentAmount)) ||
-        Number(formData.paymentAmount) <= 0)
-    ) {
-      toast.error("Please enter a valid payment amount");
-      return;
-    }
-
+  const proceedToRazorpay = async () => {
     setIsSubmitting(true);
-
     try {
       const amount = isCompanyRegistration
         ? Math.round(companyAmount * 100)
@@ -593,6 +568,137 @@ export default function PaymentForm({
       toast.error(error.response?.data?.message || "Failed to process payment");
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    const requiredFields = isCompanyRegistration
+      ? ["name", "email", "countryCode", "phone", "terms"]
+      : [
+          "name",
+          "email",
+          "countryCode",
+          "phone",
+          "course",
+          "paymentAmount",
+          "terms",
+        ];
+
+    for (const field of requiredFields) {
+      if (!(formData as any)[field]) {
+        toast.error("Please fill in all required fields");
+        return;
+      }
+    }
+
+    if (
+      !isCompanyRegistration &&
+      (isNaN(Number(formData.paymentAmount)) ||
+        Number(formData.paymentAmount) <= 0)
+    ) {
+      toast.error("Please enter a valid payment amount");
+      return;
+    }
+
+    if (!currentUser && !isCompanyRegistration) {
+      setIsSubmitting(true);
+      try {
+        const checkRes = await api.post("/auth/check-email", {
+          email: formData.email.trim().toLowerCase(),
+        });
+        if (checkRes.data?.exists) {
+          if (checkRes.data?.isActive === false) {
+            toast.error("Your account is deactivated. Please contact support.");
+            return;
+          }
+          setAuthStep("login");
+        } else {
+          setAuthStep("signup");
+        }
+        return;
+      } catch (err: any) {
+        toast.error(err?.response?.data?.message || "Failed to verify account");
+        return;
+      } finally {
+        setIsSubmitting(false);
+      }
+    }
+
+    await proceedToRazorpay();
+  };
+
+  const handleInlineLoginAndPay = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!authPassword) {
+      toast.error("Please enter your password");
+      return;
+    }
+    setIsAuthLoading(true);
+    try {
+      const result = await login(formData.email.trim().toLowerCase(), authPassword);
+      if (result?.success && result?.user) {
+        toast.success("Logged in! Opening payment...");
+        setAuthStep("none");
+        await proceedToRazorpay();
+      }
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || "Invalid password");
+    } finally {
+      setIsAuthLoading(false);
+    }
+  };
+
+  const handleInlineSignup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!authPassword || authPassword.length < 6) {
+      toast.error("Password must be at least 6 characters");
+      return;
+    }
+    setIsAuthLoading(true);
+    try {
+      await api.post("/auth/register", {
+        fullname: formData.name.trim(),
+        email: formData.email.trim().toLowerCase(),
+        phone: formData.countryCode + formData.phone.trim(),
+        role: authRole,
+        password: authPassword,
+        department: "General",
+      });
+      toast.success("OTP sent to your email!");
+      setAuthStep("otp");
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || "Failed to register");
+    } finally {
+      setIsAuthLoading(false);
+    }
+  };
+
+  const handleInlineVerifyOtpAndPay = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!authOtp.trim()) {
+      toast.error("Please enter the OTP");
+      return;
+    }
+    setIsAuthLoading(true);
+    try {
+      const res = await api.post("/auth/verify-otp", {
+        email: formData.email.trim().toLowerCase(),
+        otp: authOtp.trim(),
+      });
+      if (res.data?.success && res.data?.token && res.data?.user) {
+        setUserFromTokens(res.data.token, res.data.refreshToken, res.data.user);
+        toast.success("Account verified! Opening payment...");
+        setAuthStep("none");
+        await proceedToRazorpay();
+      } else {
+        toast.error(res.data?.message || "OTP verification failed");
+      }
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || "Invalid or expired OTP");
+    } finally {
+      setIsAuthLoading(false);
     }
   };
 
@@ -735,6 +841,156 @@ export default function PaymentForm({
             </button>
           </div>
 
+          {authStep === "login" ? (
+            <form onSubmit={handleInlineLoginAndPay} className="space-y-3 text-black">
+              <p className="text-sm text-gray-700 dark:text-gray-200">
+                Account found for <span className="font-semibold">{formData.email}</span>. Enter your password to continue payment:
+              </p>
+              <div className="relative">
+                <input
+                  type={showAuthPassword ? "text" : "password"}
+                  placeholder="Enter your password"
+                  value={authPassword}
+                  onChange={(e) => setAuthPassword(e.target.value)}
+                  className="w-full px-3 py-2 pr-10 border rounded-md text-black bg-white"
+                  autoFocus
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowAuthPassword((p) => !p)}
+                  aria-label={showAuthPassword ? "Hide password" : "Show password"}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
+                >
+                  {showAuthPassword ? <FaEyeSlash size={15} /> : <FaEye size={15} />}
+                </button>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthStep("none");
+                    setAuthPassword("");
+                  }}
+                  className="py-1.5 px-3 border rounded-md text-gray-600 dark:text-gray-300 text-sm"
+                >
+                  Back
+                </button>
+                <button
+                  type="submit"
+                  disabled={isAuthLoading}
+                  className="py-1.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md text-sm font-medium"
+                >
+                  {isAuthLoading ? "Verifying..." : "Login & Pay"}
+                </button>
+              </div>
+            </form>
+          ) : authStep === "signup" ? (
+            <form onSubmit={handleInlineSignup} className="space-y-3 text-black">
+              <p className="text-sm text-gray-700 dark:text-gray-200">
+                Quick setup for <span className="font-semibold">{formData.email}</span> to continue payment:
+              </p>
+              <div>
+                <span className="block text-sm font-medium text-gray-900 dark:text-white mb-1">
+                  I am a
+                </span>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setAuthRole("student")}
+                    className={`py-1.5 px-3 rounded-md border text-sm font-medium ${
+                      authRole === "student"
+                        ? "bg-indigo-600 text-white border-indigo-600"
+                        : "bg-white text-gray-700 border-gray-300"
+                    }`}
+                  >
+                    Student
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAuthRole("teacher")}
+                    className={`py-1.5 px-3 rounded-md border text-sm font-medium ${
+                      authRole === "teacher"
+                        ? "bg-indigo-600 text-white border-indigo-600"
+                        : "bg-white text-gray-700 border-gray-300"
+                    }`}
+                  >
+                    Teacher
+                  </button>
+                </div>
+              </div>
+              <div className="relative">
+                <input
+                  type={showAuthPassword ? "text" : "password"}
+                  placeholder="Create password (min 6 chars)"
+                  value={authPassword}
+                  onChange={(e) => setAuthPassword(e.target.value)}
+                  className="w-full px-3 py-2 pr-10 border rounded-md text-black bg-white"
+                  autoFocus
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowAuthPassword((p) => !p)}
+                  aria-label={showAuthPassword ? "Hide password" : "Show password"}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
+                >
+                  {showAuthPassword ? <FaEyeSlash size={15} /> : <FaEye size={15} />}
+                </button>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthStep("none");
+                    setAuthPassword("");
+                  }}
+                  className="py-1.5 px-3 border rounded-md text-gray-600 dark:text-gray-300 text-sm"
+                >
+                  Back
+                </button>
+                <button
+                  type="submit"
+                  disabled={isAuthLoading}
+                  className="py-1.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md text-sm font-medium"
+                >
+                  {isAuthLoading ? "Sending OTP..." : "Send OTP & Continue"}
+                </button>
+              </div>
+            </form>
+          ) : authStep === "otp" ? (
+            <form onSubmit={handleInlineVerifyOtpAndPay} className="space-y-3 text-black">
+              <p className="text-sm text-gray-700 dark:text-gray-200">
+                Enter the 6-digit OTP sent to <span className="font-semibold">{formData.email}</span>:
+              </p>
+              <input
+                type="text"
+                inputMode="numeric"
+                placeholder="Enter OTP"
+                value={authOtp}
+                onChange={(e) => setAuthOtp(e.target.value)}
+                className="w-full px-3 py-2 border rounded-md text-black bg-white"
+                autoFocus
+                required
+              />
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setAuthStep("signup")}
+                  className="py-1.5 px-3 border rounded-md text-gray-600 dark:text-gray-300 text-sm"
+                >
+                  Back
+                </button>
+                <button
+                  type="submit"
+                  disabled={isAuthLoading}
+                  className="py-1.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md text-sm font-medium"
+                >
+                  {isAuthLoading ? "Verifying..." : "Verify & Pay"}
+                </button>
+              </div>
+            </form>
+          ) : (
           <form onSubmit={handleSubmit} className="space-y-1.5 text-black">
             <div>
               <label className="block text-sm font-medium">
@@ -1115,6 +1371,7 @@ export default function PaymentForm({
               </button>
             </div>
           </form>
+          )}
         </div>
       </div>
     </div>,

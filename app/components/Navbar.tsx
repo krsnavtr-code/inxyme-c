@@ -83,22 +83,7 @@ function Navbar() {
     setShowPaymentDropdown(false);
     setIsMobileMenuOpen(false);
 
-    if (isAuthenticated) {
-      setShowPaymentModal(true);
-    } else {
-      const currentPath =
-        typeof window !== "undefined"
-          ? window.location.pathname + window.location.search
-          : pathname || "/";
-      const separator = currentPath.includes("?") ? "&" : "?";
-      const returnUrl = `${currentPath}${separator}openPayment=true`;
-
-      if (typeof window !== "undefined") {
-        sessionStorage.setItem("payment_redirect", returnUrl);
-      }
-
-      router.push(`/login?redirect=${encodeURIComponent(returnUrl)}`);
-    }
+    setShowPaymentModal(true);
   };
 
   // Auto-open payment modal when returning after login with payment reference
