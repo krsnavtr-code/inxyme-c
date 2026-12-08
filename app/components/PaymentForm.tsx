@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, ChangeEvent } from "react";
+import { useState, useEffect, useRef, useId, ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { toast } from "react-hot-toast";
@@ -18,6 +18,8 @@ interface PaymentFormProps {
   price?: number;
 }
 
+type PaymentTypeOption = "full" | "registration" | "another";
+
 interface PaymentFormData {
   name: string;
   email: string;
@@ -26,6 +28,7 @@ interface PaymentFormData {
   course: string;
   coursePrice: string;
   paymentAmount: string;
+  paymentNote: string;
   terms: boolean;
 }
 
@@ -52,9 +55,9 @@ export default function PaymentForm({
   const isCompanyRegistration = initialData?.isCompanyRegistration ?? false;
   const companyAmount = initialData?.amount ?? 0;
 
-  const [paymentType, setPaymentType] = useState<"full" | "registration">(
-    "full",
-  );
+  const [paymentType, setPaymentType] = useState<PaymentTypeOption>("full");
+  const formInstanceId = useId();
+  const paymentAmountInputRef = useRef<HTMLInputElement>(null);
   const [discountApplied, setDiscountApplied] = useState(false);
   const [isRazorpayLoaded, setIsRazorpayLoaded] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -94,6 +97,7 @@ export default function PaymentForm({
         : data.amount
           ? String(Number(data.amount))
           : "",
+      paymentNote: data.paymentNote || "",
       terms: false,
     };
   });
@@ -298,6 +302,26 @@ export default function PaymentForm({
     matchedSnapshot,
   ]);
 
+  const handlePaymentTypeChange = (nextType: PaymentTypeOption) => {
+    setPaymentType(nextType);
+    if (nextType !== "full") {
+      setDiscountApplied(false);
+    }
+    if (nextType === "registration") {
+      setFormData((prev) => ({ ...prev, paymentAmount: "2000" }));
+    } else if (nextType === "another") {
+      setFormData((prev) => ({ ...prev, paymentAmount: "" }));
+      requestAnimationFrame(() => {
+        paymentAmountInputRef.current?.focus();
+      });
+    } else if (nextType === "full" && effectivePrice !== null) {
+      setFormData((prev) => ({
+        ...prev,
+        paymentAmount: String(Number(effectivePrice || 0)),
+      }));
+    }
+  };
+
   const handleSelectCourse = (courseItem: any) => {
     const cPrice = courseItem.price ?? courseItem.originalPrice ?? 0;
     const numericPrice = Number(cPrice);
@@ -309,27 +333,37 @@ export default function PaymentForm({
     const itemSnapshot = findMatchedSnapshot(courseItem._id, courseItem.title);
     const activeBase = itemSnapshot ? Number(itemSnapshot.originalCoursePrice) : numericPrice;
 
-    let newAmount = "";
-    if (paymentType === "registration") {
-      newAmount = "2000";
-    } else if (activeBase > 0) {
-      let total = discountApplied && itemSnapshot
-        ? Number(itemSnapshot.offeredPrice)
-        : numericPrice;
-      if (discountApplied && !itemSnapshot && currentUser?.discount) {
-        total = Math.max(0, numericPrice - Math.round(numericPrice * (currentUser.discount / 100)));
+    setFormData((prev) => {
+      let newAmount = prev.paymentAmount;
+      if (paymentType === "registration") {
+        newAmount = "2000";
+      } else if (paymentType === "another") {
+        newAmount = prev.paymentAmount;
+      } else if (activeBase > 0) {
+        let total =
+          discountApplied && itemSnapshot
+            ? Number(itemSnapshot.offeredPrice)
+            : numericPrice;
+        if (discountApplied && !itemSnapshot && currentUser?.discount) {
+          total = Math.max(
+            0,
+            numericPrice - Math.round(numericPrice * (currentUser.discount / 100)),
+          );
+        }
+        newAmount = String(total);
+      } else {
+        newAmount = "0";
       }
-      newAmount = String(total);
-    } else {
-      newAmount = "0";
-    }
 
-    setFormData((prev) => ({
-      ...prev,
-      course: courseItem.title,
-      coursePrice: String(discountApplied && itemSnapshot ? activeBase : numericPrice),
-      paymentAmount: newAmount,
-    }));
+      return {
+        ...prev,
+        course: courseItem.title,
+        coursePrice: String(
+          discountApplied && itemSnapshot ? activeBase : numericPrice,
+        ),
+        paymentAmount: newAmount,
+      };
+    });
   };
 
   const handleCourseInputChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -347,7 +381,7 @@ export default function PaymentForm({
       ...prev,
       course: "",
       coursePrice: "",
-      paymentAmount: "",
+      paymentAmount: paymentType === "another" ? prev.paymentAmount : "",
     }));
   };
 
@@ -374,6 +408,15 @@ export default function PaymentForm({
   };
 
   const initiateRazorpayPayment = async (orderData: any) => {
+    const customNote = formData.paymentNote.trim();
+    const resolvedInstallmentLabel = isCompanyRegistration
+      ? "JobFair Registration Fee"
+      : paymentType === "registration"
+        ? "Registration Fee"
+        : paymentType === "another"
+          ? customNote || "Another Payment"
+          : "Full Course Fee";
+
     const options = {
       key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "",
       amount: orderData.amount,
@@ -381,7 +424,11 @@ export default function PaymentForm({
       name: "Inxyme",
       description: isCompanyRegistration
         ? "JobFair Registration Fee"
-        : `Payment for ${formData.course}`,
+        : paymentType === "another"
+          ? `${formData.course} - ${customNote || "Another Payment"}`
+          : paymentType === "registration"
+            ? `${formData.course} - Registration Fee`
+            : `Payment for ${formData.course}`,
       order_id: orderData.id,
       handler: async (response: any) => {
         try {
@@ -395,9 +442,18 @@ export default function PaymentForm({
             course: isCompanyRegistration
               ? "JobFair Registration"
               : formData.course,
+            courseId: isCompanyRegistration
+              ? null
+              : selectedCourseIdState || courseId || null,
             paymentAmount: isCompanyRegistration
               ? companyAmount
               : parseFloat(formData.paymentAmount),
+            paymentType: isCompanyRegistration ? "registration" : paymentType,
+            installmentLabel: resolvedInstallmentLabel,
+            notes:
+              !isCompanyRegistration && paymentType === "another"
+                ? customNote
+                : "",
             address: "Not provided",
             userId: currentUser?._id || localStorage.getItem("userId") || null,
             isCompanyRegistration: isCompanyRegistration || false,
@@ -418,6 +474,8 @@ export default function PaymentForm({
               onClose();
             }
 
+            setPaymentType("full");
+            setDiscountApplied(false);
             setFormData({
               name: "",
               email: "",
@@ -426,6 +484,7 @@ export default function PaymentForm({
               course: "",
               coursePrice: "",
               paymentAmount: "",
+              paymentNote: "",
               terms: false,
             });
           } else {
@@ -510,6 +569,14 @@ export default function PaymentForm({
             : formData.course,
           name: formData.name,
           email: formData.email,
+          paymentType: isCompanyRegistration
+            ? "company_registration"
+            : paymentType,
+          ...(!isCompanyRegistration &&
+          paymentType === "another" &&
+          formData.paymentNote.trim()
+            ? { paymentNote: formData.paymentNote.trim() }
+            : {}),
           isCompanyRegistration: isCompanyRegistration || false,
         },
       });
@@ -549,6 +616,91 @@ export default function PaymentForm({
         formData.terms,
       );
 
+  const renderPaymentTypeFieldset = (showFullOption: boolean) => {
+    const fullPriceLabelAmount =
+      effectivePrice !== null
+        ? Number(effectivePrice)
+        : price
+          ? Number(price)
+          : 0;
+
+    const radioOptions: {
+      value: PaymentTypeOption;
+      label: string;
+    }[] = [
+      {
+        value: "registration",
+        label: "Registration Fee (₹2,000 - Incl. GST)",
+      },
+      ...(showFullOption
+        ? [
+            {
+              value: "full" as const,
+              label: `Full Payment (₹${fullPriceLabelAmount.toLocaleString("en-IN")} - Incl. GST)`,
+            },
+          ]
+        : []),
+      {
+        value: "another",
+        label: "Another Payment (Custom Amount - Incl. GST)",
+      },
+    ];
+
+    return (
+      <fieldset className="mt-2">
+        <legend className="block text-sm font-medium text-gray-900 dark:text-white mb-1">
+          Payment Type
+        </legend>
+        <div className="flex flex-col gap-1.5">
+          {radioOptions.map((option) => {
+            const optionId = `${formInstanceId}-payment-type-${option.value}`;
+            return (
+              <div key={option.value} className="flex items-center gap-2">
+                <input
+                  id={optionId}
+                  type="radio"
+                  name="paymentType"
+                  value={option.value}
+                  checked={paymentType === option.value}
+                  onChange={() => handlePaymentTypeChange(option.value)}
+                  style={{ accentColor: "#4F46E5" }}
+                  className="h-4 w-4 accent-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 cursor-pointer"
+                />
+                <label
+                  htmlFor={optionId}
+                  className="text-sm text-gray-900 dark:text-white cursor-pointer py-0.5 select-none"
+                >
+                  <span>{option.label}</span>
+                </label>
+              </div>
+            );
+          })}
+        </div>
+
+        {paymentType === "another" && (
+          <div className="mt-2">
+            <label
+              htmlFor={`${formInstanceId}-payment-note`}
+              className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1"
+            >
+              Payment Purpose / Note (Optional)
+            </label>
+            <input
+              id={`${formInstanceId}-payment-note`}
+              type="text"
+              name="paymentNote"
+              value={formData.paymentNote}
+              onChange={handleChange}
+              maxLength={120}
+              placeholder="e.g. 2nd Installment, Balance Fee, Certification Fee"
+              className="w-full px-3 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded-md dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+            />
+          </div>
+        )}
+      </fieldset>
+    );
+  };
+
   return createPortal(
     <div className="z-[99999] fixed inset-0 bg-black/50 flex items-center justify-center p-2 md:p-4">
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-md max-h-[92vh] overflow-y-auto">
@@ -560,7 +712,9 @@ export default function PaymentForm({
                 : "Make a Payment"}
             </h2>
             <button
+              type="button"
               onClick={onClose}
+              aria-label="Close payment modal"
               className="text-red-500 hover:text-red-700"
               disabled={isSubmitting}
             >
@@ -658,48 +812,7 @@ export default function PaymentForm({
                   />
                 </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-900 dark:text-white">
-                    Payment Type
-                  </label>
-                  <div className="flex flex-col gap-2 mt-1">
-                    <label className="flex items-center space-x-2 cursor-pointer">
-                      <input
-                        type="radio"
-                        name="paymentType"
-                        value="registration"
-                        checked={paymentType === "registration"}
-                        onChange={(e) =>
-                          setPaymentType(
-                            e.target.value as "full" | "registration",
-                          )
-                        }
-                        className="text-indigo-600 focus:ring-indigo-500"
-                      />
-                      <span className="text-sm text-gray-900 dark:text-white">
-                        Registration Fee (₹2,000 - Incl. GST)
-                      </span>
-                    </label>
-                    <label className="flex items-center space-x-2 cursor-pointer">
-                      <input
-                        type="radio"
-                        name="paymentType"
-                        value="full"
-                        checked={paymentType === "full"}
-                        onChange={(e) =>
-                          setPaymentType(
-                            e.target.value as "full" | "registration",
-                          )
-                        }
-                        className="text-indigo-600 focus:ring-indigo-500"
-                      />
-                      <span className="text-sm text-gray-900 dark:text-white">
-                        Full Payment (₹
-                        {price ? Number(price).toLocaleString() : 0} - Incl. GST)
-                      </span>
-                    </label>
-                  </div>
-                </div>
+                {!isCompanyRegistration && renderPaymentTypeFieldset(true)}
               </>
             ) : (
               <div className="relative" ref={dropdownRef}>
@@ -734,6 +847,7 @@ export default function PaymentForm({
                     )}
                     <button
                       type="button"
+                      aria-label="Toggle program options"
                       onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                       className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-0.5"
                     >
@@ -787,69 +901,55 @@ export default function PaymentForm({
                   </div>
                 )}
 
-                {/* If course has been selected from dropdown, also show payment type selector */}
-                {effectivePrice !== null && effectivePrice > 0 && (
-                  <div className="mt-3">
-                    <label className="block text-sm font-medium text-gray-900 dark:text-white">
-                      Payment Type
-                    </label>
-                    <div className="flex flex-col gap-2 mt-1">
-                      <label className="flex items-center space-x-2 cursor-pointer">
-                        <input
-                          type="radio"
-                          name="paymentType"
-                          value="registration"
-                          checked={paymentType === "registration"}
-                          onChange={(e) =>
-                            setPaymentType(
-                              e.target.value as "full" | "registration",
-                            )
-                          }
-                          className="text-indigo-600 focus:ring-indigo-500"
-                        />
-                        <span className="text-sm text-gray-900 dark:text-white">
-                          Registration Fee (₹2,000 - Incl. GST)
-                        </span>
-                      </label>
-                      <label className="flex items-center space-x-2 cursor-pointer">
-                        <input
-                          type="radio"
-                          name="paymentType"
-                          value="full"
-                          checked={paymentType === "full"}
-                          onChange={(e) =>
-                            setPaymentType(
-                              e.target.value as "full" | "registration",
-                            )
-                          }
-                          className="text-indigo-600 focus:ring-indigo-500"
-                        />
-                        <span className="text-sm text-gray-900 dark:text-white">
-                          Full Payment (₹
-                          {Number(effectivePrice).toLocaleString()} - Incl. GST)
-                        </span>
-                      </label>
-                    </div>
-                  </div>
-                )}
+                {/* Payment Type selector: show Full Payment option once a paid course is selected */}
+                {!isCompanyRegistration &&
+                  renderPaymentTypeFieldset(
+                    effectivePrice !== null && effectivePrice > 0,
+                  )}
               </div>
             )}
 
             <div>
-              <label className="block text-sm font-medium text-gray-900 dark:text-white">
+              <label
+                htmlFor={`${formInstanceId}-payment-amount`}
+                className="block text-sm font-medium text-gray-900 dark:text-white mb-1"
+              >
                 Amount to Pay (₹)
               </label>
               <input
+                ref={paymentAmountInputRef}
+                id={`${formInstanceId}-payment-amount`}
                 type="number"
                 name="paymentAmount"
+                inputMode="decimal"
                 value={formData.paymentAmount}
                 onChange={handleChange}
-                min="0"
+                min="1"
                 step="0.01"
+                placeholder={
+                  paymentType === "another"
+                    ? "Enter custom payment amount (₹)"
+                    : undefined
+                }
+                aria-describedby={
+                  paymentType === "another"
+                    ? `${formInstanceId}-payment-amount-hint`
+                    : undefined
+                }
                 className="w-full px-3 py-1 border rounded-md dark:bg-gray-700 dark:text-white"
                 required
               />
-              {(courseName || (effectivePrice !== null && effectivePrice > 0)) && (
+              {paymentType === "another" && (
+                <p
+                  id={`${formInstanceId}-payment-amount-hint`}
+                  className="text-xs text-indigo-600 dark:text-indigo-400 mt-1"
+                >
+                  Enter the custom amount you wish to pay (minimum ₹1).
+                </p>
+              )}
+              {(courseName ||
+                (effectivePrice !== null && effectivePrice > 0) ||
+                paymentType === "another") && (
                 <div className="mt-2 text-xs text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-900 p-2 rounded">
                   {paymentType === "registration" ? (
                     <div className="space-y-1">
@@ -864,6 +964,36 @@ export default function PaymentForm({
                       <div className="flex justify-between font-semibold border-t pt-1">
                         <span>Total:</span>
                         <span>₹2,000</span>
+                      </div>
+                    </div>
+                  ) : paymentType === "another" ? (
+                    <div className="space-y-1">
+                      <div className="flex justify-between gap-2">
+                        <span>Payment Type:</span>
+                        <span className="font-medium text-right truncate">
+                          {formData.paymentNote.trim() || "Another Payment"}
+                        </span>
+                      </div>
+                      {displayBasePrice > 0 && (
+                        <div className="flex justify-between text-gray-500 dark:text-gray-400">
+                          <span>Course Price:</span>
+                          <span>
+                            ₹{displayBasePrice.toLocaleString("en-IN")}
+                          </span>
+                        </div>
+                      )}
+                      <div className="flex justify-between text-gray-500 dark:text-gray-400">
+                        <span>GST (18%):</span>
+                        <span>Included in price</span>
+                      </div>
+                      <div className="flex justify-between font-semibold border-t pt-1">
+                        <span>Total Payable:</span>
+                        <span>
+                          ₹
+                          {Number(formData.paymentAmount || 0).toLocaleString(
+                            "en-IN",
+                          )}
+                        </span>
                       </div>
                     </div>
                   ) : (
@@ -896,7 +1026,9 @@ export default function PaymentForm({
                         <span>Total:</span>
                         <span>
                           ₹
-                          {Number(formData.paymentAmount || 0).toLocaleString()}
+                          {Number(formData.paymentAmount || 0).toLocaleString(
+                            "en-IN",
+                          )}
                         </span>
                       </div>
                     </div>
@@ -907,14 +1039,19 @@ export default function PaymentForm({
 
             <div className="flex items-center space-x-2">
               <input
+                id={`${formInstanceId}-terms`}
                 type="checkbox"
                 name="terms"
                 checked={formData.terms}
                 onChange={handleChange}
-                className="rounded border-gray-300 dark:border-gray-600"
+                style={{ accentColor: "#4F46E5" }}
+                className="rounded border-gray-300 dark:border-gray-600 accent-indigo-600"
                 required
               />
-              <label className="text-sm text-gray-900 dark:text-white">
+              <label
+                htmlFor={`${formInstanceId}-terms`}
+                className="text-sm text-gray-900 dark:text-white"
+              >
                 I accept the payment{" "}
                 <Link
                   href="/payment-terms-and-conditions"
@@ -969,7 +1106,12 @@ export default function PaymentForm({
                     : "bg-indigo-600 hover:bg-indigo-700 cursor-pointer"
                 }`}
               >
-                {isSubmitting ? "Processing..." : "Continue to Payment"}
+                {isSubmitting
+                  ? "Processing..."
+                  : !isCompanyRegistration &&
+                      Number(formData.paymentAmount) > 0
+                    ? `Pay ₹${Number(formData.paymentAmount).toLocaleString("en-IN")}`
+                    : "Continue to Payment"}
               </button>
             </div>
           </form>
