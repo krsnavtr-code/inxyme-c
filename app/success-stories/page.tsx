@@ -810,10 +810,6 @@ export default function TestimonialsPage() {
 
                       {/* Card Footer: Verified Status & Date */}
                       <div className="pt-2.5 border-t border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between text-[11px]">
-                        <span className="inline-flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
-                          <FaCheckCircle className="text-xs" />
-                          <span>Admin Verified</span>
-                        </span>
                         {isVideo && videoSrc && (
                           <button
                             type="button"
