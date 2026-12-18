@@ -409,8 +409,8 @@ export default function NewsAndEventsPage() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-gray-950 text-slate-900 dark:text-white transition-colors duration-300 pb-20">
       <SEO
-        title="News, Events & Masterclasses | Inxyme Learning Academy"
-        description="Official updates, live industry masterclasses, placement drives, institutional announcements, and accreditations from Inxyme."
+        title="Inxyme News & Events | Latest Updates & Announcements"
+        description="Get the latest updates from Inxyme, including upcoming events, important announcements and news about our learning activities."
         keywords="Inxyme news, Inxyme events, SAP masterclass, tech workshops, placement drives, career conclave, educational announcements, certified academy"
       />
 

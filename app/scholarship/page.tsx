@@ -121,8 +121,8 @@ export default function ScholarshipPage() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 font-sans">
       <SEO
-        title="Inxyme Scholarship 2026 | Get Up to 50% Off"
-        description="Apply for the Inxyme Scholarship 2026. Take the assessment test and unlock up to 50% tuition fee waiver on career-focused programs."
+        title="Inxyme Scholarships | Explore Learning Opportunities"
+        description="Looking for learning support? Discover Inxyme scholarship opportunities and find useful information to help you continue your education."
         keywords="Inxyme Scholarship, scholarship 2026, tuition fee waiver, scholarship test, merit scholarship, career courses, up to 50% off"
       />
 

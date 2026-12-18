@@ -133,13 +133,13 @@ export default function Contact() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-12 px-4 sm:px-6 lg:px-8">
       <SEO
-        title="Contact Inxyme | Courses & Admissions Support"
-        description="Contact Inxyme for admissions, courses and corporate training. Get expert guidance and find the right learning path to achieve your career goals today."
+        title="Inxyme Contact Us | Support & General Enquiries"
+        description="Contact Inxyme if you need support, have questions about your course or have a general query. Our team will be happy to help you with your online studies."
         keywords="Inxyme contact, contact Inxyme, Inxyme courses, admissions support, online courses, corporate training, career guidance, Noida"
         og={{
-          title: "Contact Inxyme | Courses & Admissions Support",
+          title: "Inxyme Contact Us | Support & General Enquiries",
           description:
-            "Contact Inxyme for admissions, courses and corporate training. Get expert guidance and find the right learning path to achieve your career goals today.",
+            "Contact Inxyme if you need support, have questions about your course or have a general query. Our team will be happy to help you with your online studies.",
           type: "website",
         }}
       />

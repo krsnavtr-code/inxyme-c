@@ -218,8 +218,8 @@ function CoursesContent() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-gray-950 py-6 sm:py-10 px-4 sm:px-6 lg:px-8 transition-colors duration-300">
       <SEO
-        title="Inxyme Courses | Learn Skills for Career Growth"
-        description="Explore Inxyme courses in Data Science, AI, Digital Marketing and more. Gain practical skills and prepare for better career opportunities today."
+        title="Explore Online Learning Courses & Programs | Inxyme"
+        description="Explore online courses on Inxyme and find learning programs that match your interests. Learn new skills and take a step towards your career goals."
         keywords="Inxyme courses, online courses, career courses, professional courses, Data Science course, AI course, Digital Marketing course, skill development, career growth, job ready courses"
       />
       <div className="max-w-7xl mx-auto space-y-6">

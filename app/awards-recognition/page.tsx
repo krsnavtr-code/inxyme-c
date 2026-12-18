@@ -255,8 +255,8 @@ export default function AwardsPage() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-gray-950 text-slate-900 dark:text-white transition-colors duration-300 pb-20">
       <SEO
-        title="Awards & Recognition | Inxyme Learning Achievements"
-        description="Discover Inxyme awards and recognition, celebrating excellence, achievements and our commitment to quality education and learner success."
+        title="Inxyme Awards & Recognition | Achievements & Honours"
+        description="Explore Inxyme's awards, achievements and recognition that highlight our journey, efforts and commitment to learning and skill development."
         keywords="Inxyme awards, Inxyme recognition, education awards, learning achievements, excellence in education, student success, Inxyme achievements"
       />
       {/* --- LUXURY HERO HEADER (ORANGE & BLUE THEME) --- */}

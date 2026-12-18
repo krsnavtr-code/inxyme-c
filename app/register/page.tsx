@@ -37,8 +37,8 @@ function RegisterContent() {
   return (
     <>
       <SEO
-        title="Register for Industry-Ready Courses | Inxyme"
-        description="Register for industry-ready courses at Inxyme. Gain practical skills, expert guidance and career support. Start your learning journey today."
+        title="Register on Inxyme | Start Your Online Learning Journey"
+        description="Start your learning journey with Inxyme. Register today to explore courses, access learning resources and discover new opportunities."
         keywords="The Inxyme registration, industry-ready courses, skill development courses, career training, professional courses, job-ready skills, online learning"
         robots="noindex, nofollow"
       />

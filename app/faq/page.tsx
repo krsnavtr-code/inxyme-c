@@ -109,13 +109,13 @@ export default function FAQPage() {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <JsonLd data={schemas} />
       <SEO
-        title="Inxyme FAQs | Courses, Fees & Career Support"
-        description="Find answers to common questions about Inxyme courses, fees, certifications, training, placement support, eligibility and admissions. Get help today."
+        title="Inxyme FAQs | Frequently Asked Questions & Answers"
+        description="Find answers to common questions about Inxyme, online courses, registration, payments and learning programs. Get the information you need in one place."
         keywords="Inxyme FAQs, Inxyme courses, course fees, certification, placement support, admissions, eligibility, career training, skill development, online courses"
         og={{
-          title: "Inxyme FAQs | Courses, Fees & Career Support",
+          title: "Inxyme FAQs | Frequently Asked Questions & Answers",
           description:
-            "Find answers to common questions about Inxyme courses, fees, certifications, training, placement support, eligibility and admissions. Get help today.",
+            "Find answers to common questions about Inxyme, online courses, registration, payments and learning programs. Get the information you need in one place.",
           type: "website",
         }}
       />

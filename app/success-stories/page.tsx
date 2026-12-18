@@ -452,8 +452,8 @@ export default function TestimonialsPage() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-gray-950 text-slate-900 dark:text-white transition-colors duration-300 pb-20">
       <SEO
-        title="Alumni Success Stories & Career Transitions | Inxyme"
-        description="Explore inspiring verified success stories from Inxyme learners who upskilled, mastered enterprise workflows, and unlocked successful careers."
+        title="Student Success Stories & Learning Journeys | Inxyme"
+        description="Read student success stories and learning journeys at Inxyme. Discover how learners build new skills, gain knowledge and work towards their goals."
         keywords="Inxyme success stories, alumni reviews, student placements, career transformation, SAP placements, AI career switch, verified graduates"
         robots="index, follow"
       />

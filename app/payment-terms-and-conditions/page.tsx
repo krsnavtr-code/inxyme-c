@@ -6,13 +6,13 @@ export default function PaymentTAndC() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-slate-900">
       <SEO
-        title="Payment Terms and Conditions | Inxyme (Eklavya Centre of Excellence Pvt. Ltd.)"
-        description="Read the Payment Terms and Conditions of Inxyme, operated by Eklavya Centre of Excellence Pvt. Ltd., for courses, fees, refunds, payment methods, and billing policies."
+        title="Payment Terms & Conditions | Inxyme"
+        description="Learn about Inxyme's payment terms, accepted payment methods, fees and refund policies before making a purchase."
         keywords="Inxyme payment terms, Eklavya Centre of Excellence Pvt. Ltd., payment terms and conditions, course payment policy, course fees, refund policy, payment methods, Inxyme courses"
         og={{
-          title: "Payment Terms and Conditions | Inxyme (Eklavya Centre of Excellence Pvt. Ltd.)",
+          title: "Payment Terms & Conditions | Inxyme",
           description:
-            "Read the Payment Terms and Conditions of Inxyme, operated by Eklavya Centre of Excellence Pvt. Ltd., for courses, fees, refunds, and billing policies.",
+            "Learn about Inxyme's payment terms, accepted payment methods, fees and refund policies before making a purchase.",
           type: "article",
         }}
       />

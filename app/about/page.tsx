@@ -29,13 +29,13 @@ export default function About() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-gray-900">
       <SEO
-        title="About Inxyme | A Brand of Eklavya Centre of Excellence Pvt. Ltd."
-        description="Discover Inxyme, the flagship EdTech and professional learning brand operated by Eklavya Centre of Excellence Pvt. Ltd., offering career-focused courses, certifications, and job-ready skill training."
+        title="About Inxyme | Our Mission, Vision & Learning Goals"
+        description="Find out Inxyme's vision, aims and dedication to equip students and professionals with the skills needed for their careers via online study."
         keywords="Inxyme, Eklavya Centre of Excellence Pvt. Ltd., Eklavya Center of Excellence Pvt Ltd, about Inxyme, online learning platform, professional certifications, career growth, skill training"
         og={{
-          title: "About Inxyme | A Brand of Eklavya Centre of Excellence Pvt. Ltd.",
+          title: "About Inxyme | Our Mission, Vision & Learning Goals",
           description:
-            "Inxyme is the flagship professional learning brand of Eklavya Centre of Excellence Pvt. Ltd., delivering industry-aligned certifications and skill training.",
+            "Find out Inxyme's vision, aims and dedication to equip students and professionals with the skills needed for their careers via online study.",
           type: "website",
         }}
       />

@@ -109,13 +109,13 @@ function BlogListContent() {
   return (
     <div className="min-h-screen">
       <SEO
-        title="Inxyme Blog | Learn Skills, Build Your Career Today"
-        description="Explore career tips, skill insights, industry trends and expert learning resources to build in-demand skills and grow your career with Inxyme."
+        title="Explore Educational Blogs & Learning Resources | Inxyme"
+        description="Explore Inxyme blogs for useful learning tips, career advice and helpful information to build your knowledge and develop new skills."
         keywords="Inxyme blog, career tips, skill development, online learning, professional courses, career growth, industry trends, job skills, career guidance, education blog"
         og={{
-          title: "Inxyme Blog | Learn Skills, Build Your Career Today",
+          title: "Explore Educational Blogs & Learning Resources | Inxyme",
           description:
-            "Explore career tips, skill insights, industry trends and expert learning resources to build in-demand skills and grow your career with Inxyme.",
+            "Explore Inxyme blogs for useful learning tips, career advice and helpful information to build your knowledge and develop new skills.",
           type: "website",
         }}
       />

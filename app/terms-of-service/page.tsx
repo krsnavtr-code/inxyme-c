@@ -7,13 +7,13 @@ const TermsOfService = () => {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-slate-900">
       <SEO
-        title="Terms of Service | Inxyme (Eklavya Centre of Excellence Pvt. Ltd.)"
-        description="Read the Terms of Service for Inxyme, operated by Eklavya Centre of Excellence Pvt. Ltd., covering user responsibilities, website rules, intellectual property rights, services, and legal terms."
+        title="Inxyme Website Terms of Service & User Guidelines"
+        description="Read Inxyme's terms of service and user guidelines to understand the rules, policies and conditions for using our website and services."
         keywords="Inxyme terms of service, Eklavya Centre of Excellence Pvt. Ltd., Inxyme user agreement, terms and conditions, website terms, user responsibilities, legal terms, online learning terms"
         og={{
-          title: "Terms of Service | Inxyme (Eklavya Centre of Excellence Pvt. Ltd.)",
+          title: "Inxyme Website Terms of Service & User Guidelines",
           description:
-            "Read the Terms of Service for Inxyme, operated by Eklavya Centre of Excellence Pvt. Ltd., covering user responsibilities, rules, and legal terms.",
+            "Read Inxyme's terms of service and user guidelines to understand the rules, policies and conditions for using our website and services.",
           type: "article",
         }}
       />
