@@ -580,14 +580,14 @@ const CourseDetailClient: React.FC<CourseDetailClientProps> = ({ course }) => {
                 </>
               )}
 
-              <h3 className="text-xl font-semibold mb-4">
+              {/* <h3 className="text-xl font-semibold mb-4">
                 {customHeadings.whoIsThisFor}
               </h3>
               <ul className="list-disc pl-5 space-y-2">
                 {course.whoIsThisFor?.map((item, index) => (
                   <li key={index}>{item}</li>
                 )) || <li>Anyone interested in learning about this topic</li>}
-              </ul>
+              </ul> */}
             </div>
           </section>
 
