@@ -555,7 +555,7 @@ const CourseDetailClient: React.FC<CourseDetailClientProps> = ({ course }) => {
             id="overview"
             className="scroll-mt-36 border-b border-gray-200 dark:border-gray-800 pb-12"
           >
-            <div className="text-black dark:text-white prose max-w-none dark:prose-invert">
+            <div className="text-black dark:text-white prose max-w-none dark:prose-invert [&_a]:text-blue-600 dark:[&_a]:text-blue-400 [&_a]:underline [&_a:hover]:text-blue-800">
               <h2 className="text-2xl font-bold mb-4">
                 {customHeadings.aboutCourse}
               </h2>
