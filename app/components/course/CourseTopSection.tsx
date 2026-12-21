@@ -395,7 +395,7 @@ const CourseTopSection: React.FC<CourseTopSectionProps> = ({
   };
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-7xl">
+    <div className="container mx-auto py-8">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         {/* ================= LEFT COLUMN (CONTENT) ================= */}
         <div className="lg:col-span-7 xl:col-span-8 flex flex-col space-y-6">
