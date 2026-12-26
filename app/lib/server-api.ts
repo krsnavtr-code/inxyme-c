@@ -32,7 +32,7 @@ export async function fetchJson<T>(
 ): Promise<T> {
   const res = await fetch(url, {
     ...init,
-    next: { revalidate: 3600 },
+    cache: "no-store",
     headers: {
       "Content-Type": "application/json",
       ...(init?.headers || {}),
