@@ -90,7 +90,8 @@ export default async function CoursePage({
       sameAs: siteBase,
     },
     url: canonical,
-    image: courseImageUrl,
+    ...(courseImageUrl &&
+      /^https?:\/\//i.test(courseImageUrl) && { image: courseImageUrl }),
     ...(course.price !== undefined && {
       offers: {
         "@type": "Offer",
@@ -107,11 +108,8 @@ export default async function CoursePage({
         reviewCount: course.reviews?.length || course.enrolledStudents || 0,
       },
     }),
-    ...(course.duration && {
-      timeRequired:
-        typeof course.duration === "number"
-          ? `PT${course.duration}H`
-          : course.duration,
+    ...(typeof course.duration === "number" && {
+      timeRequired: `PT${course.duration}H`,
     }),
     ...(course.level && { educationalLevel: course.level }),
   });
