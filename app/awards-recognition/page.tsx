@@ -402,7 +402,7 @@ export default function AwardsPage() {
         )}
 
         {/* --- AWARD GALLERY SECTION (3-COLUMN SHOWCASE) --- */}
-        <section className="bg-white dark:bg-gray-900 rounded-3xl p-4 sm:p-6 shadow-xl border border-slate-200/80 dark:border-slate-800 space-y-4">
+        <section className="bg-white dark:bg-gray-900 rounded-3xl p-2 sm:p-4 shadow-xl border border-slate-200/80 dark:border-slate-800 space-y-2">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800/80 pb-3">
             <div>
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-orange-500/10 to-blue-500/10 dark:from-orange-500/20 dark:to-blue-500/20 text-orange-600 dark:text-orange-400 text-[10px] font-black uppercase tracking-wider mb-1">
@@ -418,7 +418,7 @@ export default function AwardsPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-5 sm:gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-1">
             {/* Image 1 */}
             <div className="w-fit rounded-2xl overflow-hidden bg-slate-50 dark:bg-slate-950/40 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
               <img
@@ -441,6 +441,14 @@ export default function AwardsPage() {
             <div className="w-fit rounded-2xl overflow-hidden bg-slate-50 dark:bg-slate-950/40 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
               <img
                 src="https://www.inxyme.com/api/upload/file/WhatsApp-Image-2026-09-23-at-5-32-06-PM-1-2103.jpeg"
+                alt="Award Recognition 3"
+                className="h-52 w-auto max-w-full object-contain rounded-2xl block"
+              />
+            </div>
+            {/* Image 4 */}
+            <div className="w-fit rounded-2xl overflow-hidden bg-slate-50 dark:bg-slate-950/40 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+              <img
+                src="https://www.inxyme.com/api/upload/file/News-Image-1876.jpeg"
                 alt="Award Recognition 3"
                 className="h-52 w-auto max-w-full object-contain rounded-2xl block"
               />

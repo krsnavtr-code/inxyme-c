@@ -91,13 +91,13 @@ export interface Testimonial {
 const ALL_TESTIMONIALS: Testimonial[] = [
   {
     id: 1,
-    name: "Krishna Avtar",
+    name: "Mr VIVEK KUMAR MISHRA",
     role: "MLOps & AI Engineer",
     company: "Cognitive Solutions",
     course: "LLMOps & Machine Learning Operations",
     category: "Career Switch",
     hike: "140% Hike",
-    image: "https://www.inxyme.com/api/upload/file/Krishna-4629.png",
+    image: "https://www.inxyme.com/api/upload/file/Mr-VIVEK-KUMAR-MISHRA-7028.webp",
     content:
       "Before joining Inxyme, I had very little knowledge of Data Science and Machine Learning pipelines, and was unsure about transitioning into AI. After joining Inxyme, I gained deep practical mastery in containerized ML deployments, Docker, and real-world LLM pipelines. The step-by-step mentoring and placement assistance helped me land my dream role as an MLOps Engineer.",
     rating: 5,
