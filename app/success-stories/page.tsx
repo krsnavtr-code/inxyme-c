@@ -452,9 +452,9 @@ export default function TestimonialsPage() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-gray-950 text-slate-900 dark:text-white transition-colors duration-300 pb-20">
       <SEO
-        title="Student Success Stories & Learning Journeys | Inxyme"
-        description="Read student success stories and learning journeys at Inxyme. Discover how learners build new skills, gain knowledge and work towards their goals."
-        keywords="Inxyme success stories, alumni reviews, student placements, career transformation, SAP placements, AI career switch, verified graduates"
+        title="Inxyme Student Success Stories and Learning Journeys"
+        description="Explore student success stories at Inxyme. Discover how learners develop new skills, gain industry knowledge and take steps towards achieving career goals."
+        keywords="Inxyme Reviews, Student Success Stories, Learning Journeys, Inxyme Reviews, Student Experiences, Career Growth, Skill Development, Learner Achievements"
         robots="index, follow"
       />
 

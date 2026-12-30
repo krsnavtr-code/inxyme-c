@@ -490,9 +490,9 @@ export default function WhyInxymePage() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-gray-950 text-slate-900 dark:text-white transition-colors duration-300 pb-20">
       <SEO
-        title="Why Learn with Inxyme? Explore the Benefits"
-        description="Discover why learners choose Inxyme. Explore our courses, learning features and opportunities to build new skills and support your career growth."
-        keywords="Why Inxyme, Inxyme benefits, career launchpad, paid freelance projects, resume building, mock interviews, placement referrals, SAP training advantage, tech career switch"
+        title="Why Choose Inxyme Certified Courses, SAP & Career Support"
+        description="See why learners choose Inxyme for certified online courses, hands-on projects, SAP training mock interviews, and placement support to grow their careers."
+        keywords="why inxyme, inxyme benefits, certified online courses, sap training india, career launchpad, resume building, mock interviews, placement referrals, tech career training"
         robots="index, follow"
       />
 
