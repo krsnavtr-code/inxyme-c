@@ -1050,10 +1050,11 @@ function Navbar() {
         <div className="pt-1 pb-5 px-3">
           {/* Mobile Header */}
           <div className="flex justify-between items-center mb-3">
-            <span className="text-xl font-bold">
-              <span style={{ color: "#1E90FF" }}>e</span>
-              <span style={{ color: "#F47C26" }}>KLABYA</span>
-            </span>
+            <img
+              src={logoImg}
+              alt="inxyme – Your Online Learning Partner"
+              className="h-[38px] w-auto object-contain rounded-lg dark:bg-white dark:px-1.5 dark:py-0.5"
+            />
             <button
               onClick={() => setIsMobileMenuOpen(false)}
               className="p-1 text-gray-500"
