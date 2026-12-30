@@ -128,7 +128,7 @@ export default function ScholarshipPage() {
 
       {/* ================= COMPACT HERO SECTION ================= */}
       <section className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 pt-10 pb-12">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
             <div className="space-y-5">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-400 text-xs font-bold uppercase tracking-wider">
@@ -192,7 +192,7 @@ export default function ScholarshipPage() {
 
       {/* ================= COMPACT DETAILS SECTION ================= */}
       <section className="py-12 border-b border-slate-200 dark:border-slate-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-6">
               <div className="bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
@@ -288,7 +288,7 @@ export default function ScholarshipPage() {
 
       {/* ================= IMPORTANT GUIDELINES (NEW SECTION) ================= */}
       <section className="py-12 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8">
             <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">
               Important Guidelines
@@ -323,7 +323,7 @@ export default function ScholarshipPage() {
 
       {/* ================= FAQs SECTION (NEW SECTION) ================= */}
       <section className="py-12">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
             <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">
               Frequently Asked Questions

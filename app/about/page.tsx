@@ -201,7 +201,7 @@ export default function About() {
               Empowering Learners. Shaping Futures.
             </h2>
             <div className="w-20 h-1 bg-blue-600 mx-auto mb-8"></div>
-            <p className="text-lg text-slate-800 dark:text-slate-200 max-w-4xl mx-auto">
+            <p className="text-lg text-slate-800 dark:text-slate-200 max-w-7xl mx-auto">
               Operated by{" "}
               <strong>Eklavya Centre of Excellence Pvt. Ltd.</strong> under the
               widely recognized brand name <strong>Inxyme</strong>, we believe
@@ -217,7 +217,7 @@ export default function About() {
               Who We Are
             </h2>
             <div className="w-20 h-1 bg-blue-600 mx-auto mb-8"></div>
-            <p className="text-lg text-slate-800 dark:text-slate-200 max-w-4xl mx-auto">
+            <p className="text-lg text-slate-800 dark:text-slate-200 max-w-7xl mx-auto">
               <strong>Inxyme</strong> is the dedicated education and upskilling
               brand of{" "}
               <strong>Eklavya Centre of Excellence Pvt. Ltd.</strong> Our
@@ -227,7 +227,7 @@ export default function About() {
               technology professionals, we are committed to delivering a
               future-ready learning experience.
             </p>
-            <p className="text-lg text-slate-800 dark:text-slate-200 max-w-4xl mx-auto mt-5">
+            <p className="text-lg text-slate-800 dark:text-slate-200 max-w-7xl mx-auto mt-5">
               We work in collaboration with recognized institutions, global
               educators, and experienced mentors to develop relevant,
               career-focused content that supports learners at every stage of
@@ -239,16 +239,16 @@ export default function About() {
               What We Offer
             </h2>
             <div className="w-20 h-1 bg-blue-600 mx-auto mb-8"></div>
-            <p className="text-lg text-black dark:text-white max-w-4xl mx-auto">
+            <p className="text-lg text-black dark:text-white max-w-7xl mx-auto">
               We provide a wide range of{" "}
               <strong>online programs and skill-based training,</strong>{" "}
               including:
             </p>
-            <ul className="list-disc list-inside font-bold text-lg text-black dark:text-white max-w-4xl mx-auto">
+            <ul className="list-disc list-inside font-bold text-lg text-black dark:text-white max-w-7xl mx-auto">
               <li>Professional Certifications & Short-Term Courses</li>
               <li>Corporate Training & Skill Development Modules</li>
             </ul>
-            <p className="text-lg text-black dark:text-white max-w-4xl mx-auto mt-5">
+            <p className="text-lg text-black dark:text-white max-w-7xl mx-auto mt-5">
               Every course is designed to be{" "}
               <strong>
                 flexible, mobile-friendly, and globally recognized,
@@ -261,7 +261,7 @@ export default function About() {
               Our Vision
             </h2>
             <div className="w-20 h-1 bg-blue-600 mx-auto mb-8"></div>
-            <p className="text-lg text-black dark:text-white max-w-4xl mx-auto">
+            <p className="text-lg text-black dark:text-white max-w-7xl mx-auto">
               To become a trusted learning destination for individuals and
               professionals seeking to build skills, grow careers, and embrace
               lifelong learning through modern education.
@@ -272,7 +272,7 @@ export default function About() {
               Our Mission
             </h2>
             <div className="w-20 h-1 bg-blue-600 mx-auto mb-8"></div>
-            <ul className="list-disc list-none list-inside text-lg text-black dark:text-white max-w-4xl mx-auto">
+            <ul className="list-disc list-none list-inside text-lg text-black dark:text-white max-w-7xl mx-auto">
               <li>
                 Make{" "}
                 <strong>quality education accessible and affordable</strong>
@@ -295,11 +295,11 @@ export default function About() {
               Focused on Learner Success
             </h2>
             <div className="w-20 h-1 bg-blue-600 mx-auto mb-8"></div>
-            <p className="text-lg text-black dark:text-white max-w-4xl mx-auto">
+            <p className="text-lg text-black dark:text-white max-w-7xl mx-auto">
               Each learner&apos;s journey is unique, and our platform is
               designed to support that:
             </p>
-            <ul className="list-disc list-none list-inside text-lg text-black dark:text-white max-w-4xl mx-auto">
+            <ul className="list-disc list-none list-inside text-lg text-black dark:text-white max-w-7xl mx-auto">
               <li>Interactive Learning Modules</li>
               <li>Live Webinars & Mentorship Sessions</li>
               <li>Placement Assistance & Interview Prep</li>
@@ -311,7 +311,7 @@ export default function About() {
               Trusted by Thousands
             </h2>
             <div className="w-20 h-1 bg-blue-600 mx-auto mb-8"></div>
-            <p className="text-lg text-black dark:text-white max-w-4xl mx-auto">
+            <p className="text-lg text-black dark:text-white max-w-7xl mx-auto">
               With a growing base of satisfied learners across India and beyond,
               we have built a platform that is trusted by students, working
               professionals, and even corporate clients. Whether you&apos;re
@@ -324,7 +324,7 @@ export default function About() {
               Let&apos;s Learn, Grow & Succeed Together
             </h2>
             <div className="w-20 h-1 bg-blue-600 mx-auto mb-8"></div>
-            <p className="text-lg text-black dark:text-white max-w-4xl mx-auto">
+            <p className="text-lg text-black dark:text-white max-w-7xl mx-auto">
               Education is more than just a certificate — it&apos;s a pathway to
               opportunity. Begin your learning journey with us today and take
               one step closer to achieving your professional and personal goals.
