@@ -776,7 +776,7 @@ export default function WhyInxymePage() {
                     <span className="text-emerald-400 font-bold">Consistent Activity</span>
                   </div>
                   {/* Grid of green tiles */}
-                  <div className="grid grid-cols-16 gap-1 pt-1">
+                  <div className="grid grid-cols-12 gap-1.5 pt-1">
                     {Array.from({ length: 48 }).map((_, i) => {
                       const shades = [
                         "bg-emerald-950",
