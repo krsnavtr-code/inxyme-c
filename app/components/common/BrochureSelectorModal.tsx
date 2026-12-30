@@ -27,6 +27,7 @@ export default function BrochureSelectorModal({
   onClose,
 }: BrochureSelectorModalProps) {
   const [courses, setCourses] = useState<Course[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [formData, setFormData] = useState({ name: "", email: "", phone: "" });
@@ -50,6 +51,7 @@ export default function BrochureSelectorModal({
     const fetchCourses = async () => {
       setLoading(true);
       setSelectedCourse(null);
+      setSearchQuery("");
       setFormData({ name: "", email: "", phone: "" });
       try {
         const response = await api.get("/courses", {
@@ -335,42 +337,74 @@ export default function BrochureSelectorModal({
                     </p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[55vh] overflow-y-auto pr-1">
-                    {courses.map((course) => (
-                      <button
-                        key={course._id}
-                        onClick={() => handleCourseSelect(course)}
-                        className="text-left p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-gray-800 hover:border-blue-500 dark:hover:border-blue-400 hover:shadow-md transition-all"
-                      >
-                        <div className="h-24 mb-2 rounded-lg bg-gray-100 dark:bg-gray-700 overflow-hidden">
-                          {course.thumbnail ? (
-                            <img
-                              src={getImageUrl(course.thumbnail)}
-                              alt={course.title}
-                              className="w-full h-full object-cover"
-                              onError={(e) => {
-                                const img = e.target as HTMLImageElement;
-                                img.onerror = null;
-                                img.src = "/images/course-placeholder.jpg";
-                              }}
-                            />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center text-gray-400">
-                              <FaBook className="text-2xl" />
-                            </div>
-                          )}
-                        </div>
-                        <h4 className="text-sm font-bold text-gray-900 dark:text-white line-clamp-1">
-                          {course.title}
-                        </h4>
-                        {course.category?.name && (
-                          <p className="text-xs text-blue-600 dark:text-blue-400 mt-0.5">
-                            {course.category.name}
-                          </p>
-                        )}
-                      </button>
-                    ))}
+                  <>
+                  <div className="mb-3">
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search course by name, category, or keyword..."
+                      className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
                   </div>
+                  {(() => {
+                    const q = searchQuery.toLowerCase().trim();
+                    const terms = q.split(/\s+/).filter(Boolean);
+                    const getCorpus = (c: Course) =>
+                      [
+                        c.title || "",
+                        c.category?.name || "",
+                        c.slug || "",
+                        c.shortDescription || "",
+                      ]
+                        .join(" ")
+                        .toLowerCase();
+
+                    let matched = courses;
+                    if (terms.length > 0) {
+                      const exact = courses.filter((c) => {
+                        const corpus = getCorpus(c);
+                        return terms.every((t) => corpus.includes(t));
+                      });
+                      matched =
+                        exact.length > 0
+                          ? exact
+                          : courses.filter((c) => {
+                              const corpus = getCorpus(c);
+                              return terms.some((t) => corpus.includes(t));
+                            });
+                    }
+
+                    if (matched.length === 0) {
+                      return (
+                        <p className="text-center text-sm text-gray-500 dark:text-gray-400 py-8">
+                          No matching courses found for &ldquo;{searchQuery}&rdquo;.
+                        </p>
+                      );
+                    }
+
+                    return (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[50vh] overflow-y-auto pr-1">
+                        {matched.map((course) => (
+                          <button
+                            key={course._id}
+                            onClick={() => handleCourseSelect(course)}
+                            className="text-left p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-gray-800 hover:border-blue-500 dark:hover:border-blue-400 hover:shadow-md transition-all"
+                          >
+                            <h4 className="text-sm font-bold text-gray-900 dark:text-white">
+                              {course.title}
+                            </h4>
+                            {course.category?.name && (
+                              <p className="text-xs text-blue-600 dark:text-blue-400 mt-0.5">
+                                {course.category.name}
+                              </p>
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    );
+                  })()}
+                  </>
                 )}
               </div>
             )}
