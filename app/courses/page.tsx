@@ -59,6 +59,7 @@ function CoursesContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialTab = searchParams.get("tab") === "free" ? "free" : "all";
+  const categoryParam = (searchParams.get("category") || "").trim().toLowerCase();
 
   const [activeTab, setActiveTab] = useState<"all" | "free">(initialTab);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -139,6 +140,25 @@ function CoursesContent() {
       list = list.filter(isFreeCourse);
     }
 
+    if (categoryParam) {
+      list = list.filter((course) => {
+        const categoryName =
+          typeof course.category === "object" && course.category !== null
+            ? course.category.name || ""
+            : typeof course.category === "string"
+              ? course.category
+              : "";
+        const normalizedCategory = categoryName
+          .toLowerCase()
+          .trim()
+          .replace(/\s+/g, "-");
+        return (
+          normalizedCategory === categoryParam ||
+          categoryName.toLowerCase().trim() === categoryParam
+        );
+      });
+    }
+
     if (!searchQuery.trim()) return list;
 
     const searchTerms = searchQuery
@@ -154,6 +174,19 @@ function CoursesContent() {
           : typeof course.category === "string"
             ? course.category
             : "";
+
+      if (categoryParam) {
+        const normalizedCategory = categoryName
+          .toLowerCase()
+          .trim()
+          .replace(/\s+/g, "-");
+        if (
+          normalizedCategory !== categoryParam &&
+          categoryName.toLowerCase().trim() !== categoryParam
+        ) {
+          return false;
+        }
+      }
 
       const skillsText = Array.isArray(course.skills)
         ? course.skills.join(" ")
@@ -292,7 +325,26 @@ function CoursesContent() {
           </div>
         </div>
 
-        {/* --- TAB SWITCHER: ALL COURSES VS FREE COURSES --- */}
+        {/* --- TAB SWITCHER: ALL COURSES VS FREE COURSES (or Category Name when filtered) --- */}
+        {categoryParam ? (
+          <div className="flex justify-center">
+            <div className="inline-flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-blue-600 text-white shadow-md shadow-blue-600/30 text-sm sm:text-base font-bold capitalize">
+              <FaGraduationCap className="text-base" />
+              <span>
+                {(() => {
+                  const firstCat = filteredCourses[0]?.category;
+                  if (typeof firstCat === "object" && firstCat?.name) {
+                    return firstCat.name;
+                  }
+                  if (typeof firstCat === "string" && firstCat) {
+                    return firstCat;
+                  }
+                  return categoryParam.replace(/-/g, " ");
+                })()}
+              </span>
+            </div>
+          </div>
+        ) : (
         <div className="flex justify-center">
           <div className="inline-flex p-1.5 rounded-2xl bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border border-slate-200/80 dark:border-slate-700/60 shadow-lg shadow-slate-200/40 dark:shadow-black/30 gap-2">
             <button
@@ -338,6 +390,7 @@ function CoursesContent() {
             </button>
           </div>
         </div>
+        )}
 
         {/* --- FREE PROMO BANNER (When Free tab is selected) --- */}
         {activeTab === "free" && (
